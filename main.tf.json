@@ -1,0 +1,72 @@
+{
+  "terraform": {
+    "required_version": ">= 1.5.0",
+    "required_providers": {
+      "aws": {
+        "source": "hashicorp/aws",
+        "version": "~> 5.0"
+      }
+    }
+  },
+  "provider": {
+    "aws": {
+      "region": "${var.region}"
+    }
+  },
+  "variable": {
+    "region": {
+      "type": "string",
+      "default": "us-east-1"
+    }
+  },
+  "resource": {
+    "aws_vpc": {
+      "lab": {
+        "cidr_block": "10.42.0.0/16",
+        "enable_dns_support": true,
+        "enable_dns_hostnames": true
+      }
+    },
+    "aws_subnet": {
+      "a": {
+        "vpc_id": "${aws_vpc.lab.id}",
+        "cidr_block": "10.42.1.0/24",
+        "map_public_ip_on_launch": false
+      },
+      "b": {
+        "vpc_id": "${aws_vpc.lab.id}",
+        "cidr_block": "10.42.2.0/24",
+        "map_public_ip_on_launch": false
+      }
+    },
+    "aws_route_table": {
+      "isolated": {
+        "vpc_id": "${aws_vpc.lab.id}"
+      }
+    },
+    "aws_route_table_association": {
+      "a": {
+        "subnet_id": "${aws_subnet.a.id}",
+        "route_table_id": "${aws_route_table.isolated.id}"
+      },
+      "b": {
+        "subnet_id": "${aws_subnet.b.id}",
+        "route_table_id": "${aws_route_table.isolated.id}"
+      }
+    },
+    "aws_security_group": {
+      "lab": {
+        "name": "cloudfort-lab",
+        "description": "Isolated workload",
+        "vpc_id": "${aws_vpc.lab.id}",
+        "ingress": [],
+        "egress": []
+      }
+    }
+  },
+  "output": {
+    "vpc_id": {
+      "value": "${aws_vpc.lab.id}"
+    }
+  }
+}
